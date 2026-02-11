@@ -72,7 +72,7 @@ export const TextRevealCard = ({
     >
       {children}
 
-      <div className="h-40 relative flex items-center overflow-hidden">
+      <div className="h-40 relative flex items-center overflow-hidden justify-center">
         {/* Reveal text */}
         <motion.div
           style={{
@@ -95,7 +95,7 @@ export const TextRevealCard = ({
             style={{
               textShadow: "4px 4px 15px rgba(0,0,0,0.5)",
             }}
-            className="text-base sm:text-[3rem] py-10 font-bold text-white bg-clip-text text-transparent bg-gradient-to-b from-white to-neutral-300"
+            className="text-3xl sm:text-4xl lg:text-6xl pt-10 pb-5 font-bold bg-clip-text bg-gradient-to-b from-white to-secondary"
           >
             {revealText}
           </p>
@@ -109,12 +109,12 @@ export const TextRevealCard = ({
             opacity: widthPercentage > 0 ? 1 : 0,
           }}
           transition={isMouseOver ? { duration: 0 } : { duration: 0.4 }}
-          className="h-40 w-[8px] bg-gradient-to-b from-transparent via-neutral-800 to-transparent absolute z-50 will-change-transform"
+          className="h-40 w-[8px] bg-gradient-to-b from-transparent via-secondary to-transparent absolute z-50 will-change-transform"
         ></motion.div>
 
         {/* Base text */}
         <div className="overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,white,transparent)]">
-          <p className="text-base sm:text-[3rem] py-10 font-bold bg-clip-text text-transparent bg-[#323238]">
+          <p className="text-3xl sm:text-4xl lg:text-6xl pt-10 pb-5 font-bold bg-clip-text text-transparent bg-secondary">
             {text}
           </p>
           <MemoizedStars />

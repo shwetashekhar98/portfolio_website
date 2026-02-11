@@ -1,245 +1,240 @@
-import React from "react";
-import { LinkedinIcon, ExternalLinkIcon, User, Building2 } from "lucide-react";
-import Image from "next/image";
+"use client";
 
-interface Testimonial {
-  id: number;
-  companyUrl: string; // can be an image URL or fallback text
-  title: string;
-  company: string;
-  testimonial: string;
-  personAvatar: string; // can be an image URL or fallback text
-  linkedinUrl?: string;
-}
+import { useState, useRef } from "react";
+import { LinkedinIcon, ExternalLinkIcon } from "lucide-react";
+import { Avatar } from "./ui/Avatar";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay } from "swiper/modules";
+import type { Swiper as SwiperType } from "swiper";
+import "swiper/css";
 
-const TestimonialSection = () => {
-  const testimonials: Testimonial[] = [
-    {
-      id: 1,
-      companyUrl:
-        "https://media.licdn.com/dms/image/v2/D4D0BAQEYVD5i8grh2g/company-logo_200_200/B4DZfGRTzuGsAI-/0/1751378116345/gep_worldwide_logo?e=1759363200&v=beta&t=YMKaTl66QK2gM5iZHDVBe-iuf5YxlbMSKPqR2Gau6S8",
-      title: "Senior Engineering Manager",
-      company: "Bajaj Finance Limited",
-      testimonial:
-        "I had the pleasure of working with Shweta during her tenure as a Software Developer...",
-      personAvatar:
-        "https://media.licdn.com/dms/image/v2/D4D03AQHtCA8UC2OWfA/profile-displayphoto-scale_200_200/B4DZjirTCmHsAo-/0/1756149661161?e=1759363200&v=beta&t=K01s4tlvj1LbNeapWZ17h1I0qdRR1Is3mIxPOCqmDbQ",
-      linkedinUrl:
-        "https://www.linkedin.com/in/shwetashekhar98/details/recommendations/",
-    },
-    {
-      id: 2,
-      companyUrl:
-        "https://media.licdn.com/dms/image/v2/D4D0BAQEYVD5i8grh2g/company-logo_200_200/B4DZfGRTzuGsAI-/0/1751378116345/gep_worldwide_logo?e=1759363200&v=beta&t=YMKaTl66QK2gM5iZHDVBe-iuf5YxlbMSKPqR2Gau6S8",
-      title: "Principle Software Engineerr at GEP",
-      company: "GEP Worldwide",
-      testimonial:
-        "I had the privilege of working with Shweta Shekhar on the GEP Smart Contracts team, and I can confidently say she was one of the most driven and solution-focused professionals I’ve collaborated with. Over the course of our time together, I witnessed her significant growth in both technical expertise and sense of ownership....",
-      personAvatar: "",
-      linkedinUrl:
-        "https://www.linkedin.com/in/shwetashekhar98/details/recommendations/",
-    },
-    {
-      id: 3,
-      companyUrl:
-        "https://media.licdn.com/dms/image/v2/D4D0BAQHeJ-2mFiqcmQ/company-logo_200_200/company-logo_200_200/0/1732599862731?e=1759363200&v=beta&t=8rnfNvoNhUx10bZnN2ExDi0SW5F5W2ZztYhkpaSDU3g",
-      title: "Associate Director of Academics",
-      company: "upGrad",
-      testimonial:
-        "I had the pleasure of working closely with Shweta during my time as the Student Council Faculty In charge, where she consistently demonstrated strong leadership, initiative, and dedication. Shweta played a key role in managing college events, showing exceptional organizational skills and motivating the entire team to perform at their best. She worked closely with me during various college fests and activities, and I found her to be proactive, dependable, and solutions-driven. While excelling academically including topping one of the key subjects, Shweta also actively participated in hackathons, competitions, and inter-college events, often taking the lead and inspiring peers through action....",
-      personAvatar:
-        "https://media.licdn.com/dms/image/v2/D4D03AQFsses1qCPbUw/profile-displayphoto-shrink_400_400/profile-displayphoto-shrink_400_400/0/1729013478092?e=1759363200&v=beta&t=iUL-NB_hpccrqCwZQ9NPHuhALp8rH_tb6BCaDH6D37U",
-      linkedinUrl:
-        "https://www.linkedin.com/in/shwetashekhar98/details/recommendations/",
-    },
-    {
-      id: 4,
-      companyUrl:
-        "https://media.licdn.com/dms/image/v2/C4E0BAQFKa_ObftR_8w/company-logo_200_200/company-logo_200_200/0/1634555714140/nielsen_logo?e=1759363200&v=beta&t=03uvwtvAlErQCHcYWPW-_8G6_lsAIMms08vruAPhtX0",
-      title: "Software Engineer at Nielsen",
-      company: "Nielsen",
-      testimonial:
-        "I’ve had the pleasure of knowing Shweta Shekhar for several years now—first as a friend and batchmate during our 11th and 12th in the PCMB + IT stream, and later as a colleague at GEP. From our school days to the corporate world, her passion for technology and problem-solving has always stood out....",
-      personAvatar:
-        "https://media.licdn.com/dms/image/v2/D4D35AQGYDEElc3gOSA/profile-framedphoto-shrink_200_200/B4DZg0_YeUGkAY-/0/1753235687615?e=1757073600&v=beta&t=PBij51LCybLmWSDuNjLIL3A8an6yUUa8iHJj6SfD8VI",
-      linkedinUrl:
-        "https://www.linkedin.com/in/shwetashekhar98/details/recommendations/",
-    },
-    {
-      id: 5,
-      companyUrl:
-        "https://media.licdn.com/dms/image/v2/D4D0BAQEYVD5i8grh2g/company-logo_200_200/B4DZfGRTzuGsAI-/0/1751378116345/gep_worldwide_logo?e=1759363200&v=beta&t=YMKaTl66QK2gM5iZHDVBe-iuf5YxlbMSKPqR2Gau6S8",
-      title: "Senior Business Analyst at GEP Worldwide",
-      company: "GEP Worldwide",
-      testimonial:
-        "I had the opportunity to work closely with Shweta during our time on the Citi client project. As a Implementation analyst, I collaborated with her across several initiatives, particularly around bulk utility operations and incident management......",
-      personAvatar:
-        "https://media.licdn.com/dms/image/v2/D4D03AQEhQ6jRnv6ixg/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1732547313464?e=1759363200&v=beta&t=PfPUnvocUtJ1528IBbR47fOVlv-9ojpNM8aJH6oKKYg",
-      linkedinUrl:
-        "https://www.linkedin.com/in/shwetashekhar98/details/recommendations/",
-    },
-    {
-      id: 6,
-      companyUrl:
-        "https://media.licdn.com/dms/image/v2/D4D0BAQEYVD5i8grh2g/company-logo_200_200/B4DZfGRTzuGsAI-/0/1751378116345/gep_worldwide_logo?e=1759363200&v=beta&t=YMKaTl66QK2gM5iZHDVBe-iuf5YxlbMSKPqR2Gau6S8",
-      title: "Sr.Consultant-Digital Transformation",
-      company: "GEP Worldwide",
-      testimonial:
-        "It was a privilege working with Shweta. We've worked within cross-functional teams for a common software product.Shweta is a bright individual and has a great potential. She was one of the greatest developers in the team, and was always eager to learn and help. She can do wonders in whatever field show chooses for her future, and as an acquaintance one can always vouch on her.",
-      personAvatar:
-        "https://media.licdn.com/dms/image/v2/D5603AQGWQ7qEH8FhYA/profile-displayphoto-shrink_200_200/B56Zb4Rf_WHoAY-/0/1747922063410?e=1759363200&v=beta&t=wdeD9W-YuxRDyKPN0X4pvHtjTNwKNHZMWAMQNWe3RLk",
-      linkedinUrl:
-        "https://www.linkedin.com/in/shwetashekhar98/details/recommendations/",
-    },
-    {
-      id: 7,
-      companyUrl:
-        "https://media.licdn.com/dms/image/v2/C4D0BAQF6TmzLkch0dQ/company-logo_200_200/company-logo_200_200/0/1630556159190/new_york_university_logo?e=1759363200&v=beta&t=5uuiWDerbMeHX9YJ5-HCwify4N_FXah5tpmhEhGMEv0",
-      title: "Graduate Assistant at NYU",
-      company: "New York University ",
-      testimonial:
-        "I had the pleasure of working with Shweta on multiple NYU projects, and I can confidently say she is one of the most dedicated, thoughtful, and innovative teammates I’ve collaborated with....",
-      personAvatar:
-        "https://media.licdn.com/dms/image/v2/D5635AQGYPqE-x8l6Qg/profile-framedphoto-shrink_200_200/profile-framedphoto-shrink_200_200/0/1738359560915?e=1757073600&v=beta&t=qX94tUdkua7pcbx_GXPHlmBBfzc9fc07nRkdYkodPiw",
-      linkedinUrl:
-        "https://www.linkedin.com/in/shwetashekhar98/details/recommendations/",
-    },
-    {
-      id: 8,
-      companyUrl:
-        "https://media.licdn.com/dms/image/v2/C4D0BAQGKc55wKjYy2A/company-logo_200_200/company-logo_200_200/0/1660715835929/sbi_life_insurance_co__ltd__logo?e=1759363200&v=beta&t=US_dGJaTbIlfBc_znwl-nUJs4wa6zGgFKaO-GOOv1PA",
-      title: "RPA Developer with Automation Anywhere",
-      company: "SBI Life Insurance Co. Ltd.",
-      testimonial:
-        "Shweta is highly motivated individual.She is good at understanding user's need be it any project.",
-      personAvatar:
-        "https://media.licdn.com/dms/image/v2/D4D03AQF6_NPO0dak0w/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1683902302774?e=1759363200&v=beta&t=lMZpPlyPKdMbBlWnDjdloGKe5CYqU2QkT7xJM8qTqy0",
-      linkedinUrl:
-        "https://www.linkedin.com/in/shwetashekhar98/details/recommendations/",
-    },
-    {
-      id: 9,
-      companyUrl:
-        "https://media.licdn.com/dms/image/v2/C560BAQFyJGIrZBoY0g/company-logo_200_200/company-logo_200_200/0/1630611526356/punchcut_logo?e=1759363200&v=beta&t=fosUcE2vdc_bWxY2LSbsE5vh0wDM2ESRpuqkA49FZ9s",
-      title: "Interaction Designer @Punchcut",
-      company: "Punchcut",
-      testimonial:
-        "Shweta is highly motivated individual.She is good at understanding user's need be it any project.",
-      personAvatar:
-        "https://media.licdn.com/dms/image/v2/D4D03AQFe4iBs3HJhDA/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1704425676427?e=1759363200&v=beta&t=UmbfX337T4imkFz3Itnz0DP5L8hGhhfYNtDluE68VwA",
-      linkedinUrl:
-        "https://www.linkedin.com/in/shwetashekhar98/details/recommendations/",
-    },
-    {
-      id: 10,
-      companyUrl:
-        "https://media.licdn.com/dms/image/v2/D4D0BAQEgtOEcxlXMog/company-logo_200_200/B4DZfqEQWkHAAQ-/0/1751978673981/accenture_logo?e=1759363200&v=beta&t=HWcOmfyJi6ul3p7saiO6BhC7eDIV3EDR2Bhoa9u5Q9I",
-      title: "Data Scientist specializing in AI-ML using Python",
-      company: "Accenture",
-      testimonial:
-        "I had the privilege of studying Computer Engineering with Shweta, and throughout those four years, they consistently stood out as one of the most reliable and sharp-minded individuals in our batch. Shweta brought a strong technical foundation, a problem-solving mindset, and a calm, team-first attitude whenever we collaborated on projects. We took part in multiple project competitions and hackathons ( got 2nd Prize) throughout Engineering. Her inputs in all phases of projects were equally crucial whether it was ideation, solution approach, development etc. Shweta excelled in Academia as well and always helped others by explaining academic concepts or topics. Her excellent communication skills were definitely an enabler in this regard. Academics and Projects aside, she was always willing to support others, share knowledge, and raise the overall level of any team or group she was part of....",
-      personAvatar:
-        "https://media.licdn.com/dms/image/v2/C5603AQEGkVPhTdzI7A/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1595769353200?e=1759363200&v=beta&t=5piHU3LFdEq6JRq6MO81yfskU9zERBVCePQTPF3_53g",
-      linkedinUrl:
-        "https://www.linkedin.com/in/shwetashekhar98/details/recommendations/",
-    },
-  ];
+import { testimonials } from "../data/testimonials";
+
+const TestimonialCard = ({
+  testimonial,
+}: {
+  testimonial: (typeof testimonials)[0];
+}) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const words = testimonial.testimonial.split(/\s+/);
+  const shouldShowReadMore = words.length > 30;
+  const displayedContent = isExpanded
+    ? testimonial.testimonial
+    : words.slice(0, 30).join(" ");
 
   return (
-    <section className="bg-black-100 py-12 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="bg-black-200 rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 shadow-lg transition-all duration-300 hover:shadow-[0_0_20px_rgba(59,130,246,0.6)] h-full flex flex-col min-h-0 w-full" style={{ minWidth: 0, maxWidth: '100%' }}>
+      {/* Top Row (LinkedIn icon) */}
+      {testimonial.linkedinUrl && (
+        <div className="flex justify-end items-center mb-3 sm:mb-4 flex-shrink-0">
+          <a
+            href={testimonial.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <LinkedinIcon className="w-5 h-5 sm:w-6 sm:h-6 text-blue-400 hover:text-blue-300 transition-colors" />
+          </a>
+        </div>
+      )}
+
+      {/* Testimonial */}
+      <div className="flex-grow min-h-0 mb-3 sm:mb-4">
+        <p className="leading-relaxed text-sm sm:text-base mb-2 break-words">
+          &quot;{displayedContent}
+          {!isExpanded && shouldShowReadMore ? "..." : ""}&quot;
+        </p>
+        {shouldShowReadMore && (
+          <button
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="text-primary font-bold underline hover:text-secondary text-xs sm:text-sm transition-colors mb-2"
+          >
+            {isExpanded ? "Read Less" : "Read More"}
+          </button>
+        )}
+      </div>
+
+      {/* Person Info */}
+      <div className="flex items-center space-x-2 sm:space-x-3 mb-3 sm:mb-4 flex-shrink-0">
+        <Avatar
+          src={testimonial.personAvatar}
+          alt={testimonial.name ? `${testimonial.name} avatar` : `${testimonial.title} avatar`}
+          linkedinUrl={testimonial.linkedinUrl}
+        />
+        <div className="flex-1 min-w-0">
+          <div className="font-semibold text-sm sm:text-base text-black mb-0.5">
+            {testimonial.name || testimonial.title}
+          </div>
+          <div className="text-xs sm:text-sm text-gray-400">
+            {testimonial.name ? testimonial.title : ""}
+            {testimonial.name && testimonial.company && " • "}
+            {testimonial.company || ""}
+          </div>
+        </div>
+      </div>
+
+      {/* Divider */}
+      <div className="border-t border-gray-700 my-2 sm:my-3 flex-shrink-0"></div>
+
+      {/* Bottom Link */}
+      {testimonial.linkedinUrl && (
+        <a
+          href={testimonial.linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center space-x-2 text-xs sm:text-sm hover:text-secondary transition-colors flex-shrink-0"
+        >
+          <span className="truncate">Click to view on LinkedIn</span>
+          <ExternalLinkIcon className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
+        </a>
+      )}
+    </div>
+  );
+};
+
+const TestimonialSection = () => {
+  const firstHalf = testimonials.slice(0, Math.ceil(testimonials.length / 2));
+  const secondHalf = testimonials.slice(Math.ceil(testimonials.length / 2));
+  const swiper1Ref = useRef<SwiperType | null>(null);
+  const swiper2Ref = useRef<SwiperType | null>(null);
+
+  return (
+    <section className="bg-black-100 py-8 sm:py-12 px-4 sm:px-6 overflow-hidden w-full">
+      <div className="max-w-7xl mx-auto w-full">
         {/* Header */}
-        <div className="text-center mb-10">
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">
-            LinkedIn Recommendations
-          </h2>
-          <p className="text-gray-400 text-base sm:text-lg max-w-2xl mx-auto">
-            Stories and perspectives from people who’ve journeyed with me professionally and academically
+        <div className="text-center mb-8 sm:mb-10">
+          {/* Title */}
+          <div className="text-center">
+            <h2 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold mb-3 sm:mb-4 md:mb-6 relative">
+              LinkedIn Recommendations
+            </h2>
+          </div>
+          <p className="text-primary text-sm sm:text-base md:text-lg max-w-2xl mx-auto px-2">
+            Stories and perspectives from people who&apos;ve journeyed with me
+            professionally and academically
           </p>
         </div>
 
-        {/* Masonry Layout */}
-        <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
-          {testimonials.map((testimonial) => (
-            <div
-              key={testimonial.id}
-              className="break-inside-avoid bg-black-200 rounded-2xl p-5 sm:p-6 shadow-lg transition-all duration-300 hover:shadow-[0_0_20px_rgba(59,130,246,0.6)]"
+        {/* Infinite Scroll Testimonials */}
+        <div className="space-y-6 sm:space-y-8 overflow-hidden w-full">
+          {/* First row - moving left */}
+          <div
+            onMouseEnter={() => swiper1Ref.current?.autoplay.stop()}
+            onMouseLeave={() => swiper1Ref.current?.autoplay.start()}
+            className="overflow-hidden w-full"
+            style={{ isolation: 'isolate' }}
+          >
+            <Swiper
+              modules={[Autoplay]}
+              spaceBetween={16}
+              slidesPerView="auto"
+              loop={true}
+              speed={5000}
+              grabCursor={true}
+              allowTouchMove={true}
+              touchEventsTarget="container"
+              autoplay={{
+                delay: 0,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+                reverseDirection: false,
+              }}
+              onTouchStart={() => {
+                swiper1Ref.current?.autoplay.stop();
+              }}
+              onTouchEnd={() => {
+                // Resume autoplay after a delay when user stops interacting
+                setTimeout(() => {
+                  swiper1Ref.current?.autoplay.start();
+                }, 3000);
+              }}
+              breakpoints={{
+                320: {
+                  spaceBetween: 16,
+                },
+                640: {
+                  spaceBetween: 20,
+                },
+                768: {
+                  spaceBetween: 24,
+                },
+              }}
+              onSwiper={(swiper) => {
+                swiper1Ref.current = swiper;
+              }}
+              className="!overflow-hidden w-full"
+              style={{ width: '100%', isolation: 'isolate', position: 'relative' }}
             >
-              {/* Top Row (Company logo + LinkedIn) */}
-              <div className="flex justify-between items-center mb-4">
-                {testimonial.companyUrl &&
-                testimonial.companyUrl.startsWith("http") ? (
-                  <Image
-                    src={testimonial.companyUrl}
-                    alt="Company logo"
-                    width={48} // w-12 = 48px
-                    height={48} // h-12 = 48px
-                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover bg-gray-700"
-                  />
-                ) : (
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-600 rounded-full flex items-center justify-center">
-                    <Building2 className="text-white w-6 h-6" />
-                  </div>
-                )}
-                {testimonial.linkedinUrl && (
-                  <a
-                    href={testimonial.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <LinkedinIcon className="w-5 h-5 sm:w-6 sm:h-6 text-blue-400 hover:text-blue-300 transition-colors" />
-                  </a>
-                )}
-              </div>
-
-              {/* Testimonial */}
-              <p className="text-gray-300 leading-relaxed text-sm sm:text-base mb-5">
-                “{testimonial.testimonial}”
-              </p>
-
-              {/* Person Info */}
-              <div className="flex items-center space-x-3 mb-4">
-                {testimonial.personAvatar &&
-                testimonial.personAvatar.startsWith("http") ? (
-                  <Image
-                    src={testimonial.personAvatar}
-                    alt="Person avatar"
-                    width={48} // sm:w-12 = 48px
-                    height={48} // sm:h-12 = 48px
-                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover bg-gray-700"
-                  />
-                ) : (
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-purple-600 rounded-full flex items-center justify-center">
-                    <User className="text-white w-6 h-6" />
-                  </div>
-                )}
-                <div>
-                  <div className="text-white font-medium text-sm sm:text-base">
-                    {testimonial.title}
-                  </div>
-                  <div className="text-gray-400 text-xs sm:text-sm">
-                    {testimonial.company}
-                  </div>
-                </div>
-              </div>
-
-              {/* Divider */}
-              <div className="border-t border-gray-700 my-3"></div>
-
-              {/* Bottom Link */}
-              {testimonial.linkedinUrl && (
-                <a
-                  href={testimonial.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center space-x-2 text-gray-400 text-xs sm:text-sm hover:text-gray-300 transition-colors"
+              {firstHalf.map((testimonial) => (
+                <SwiperSlide
+                  key={testimonial.id}
+                  className="!w-[280px] sm:!w-[320px] md:!w-[350px] lg:!w-[400px] !flex-shrink-0"
+                  style={{ flexShrink: 0, minWidth: 0, maxWidth: '100%', position: 'relative', isolation: 'isolate' }}
                 >
-                  <span>Click to view on LinkedIn</span>
-                  <ExternalLinkIcon className="w-3 h-3 sm:w-4 sm:h-4" />
-                </a>
-              )}
-            </div>
-          ))}
+                  <TestimonialCard testimonial={testimonial} />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          </div>
+
+          {/* Second row - moving right */}
+          <div
+            onMouseEnter={() => swiper2Ref.current?.autoplay.stop()}
+            onMouseLeave={() => swiper2Ref.current?.autoplay.start()}
+            className="overflow-hidden w-full"
+            style={{ isolation: 'isolate' }}
+          >
+            <Swiper
+              modules={[Autoplay]}
+              spaceBetween={16}
+              slidesPerView="auto"
+              loop={true}
+              speed={5000}
+              grabCursor={true}
+              allowTouchMove={true}
+              touchEventsTarget="container"
+              autoplay={{
+                delay: 0,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+                reverseDirection: true,
+              }}
+              onTouchStart={() => {
+                swiper2Ref.current?.autoplay.stop();
+              }}
+              onTouchEnd={() => {
+                // Resume autoplay after a delay when user stops interacting
+                setTimeout(() => {
+                  swiper2Ref.current?.autoplay.start();
+                }, 3000);
+              }}
+              breakpoints={{
+                320: {
+                  spaceBetween: 16,
+                },
+                640: {
+                  spaceBetween: 20,
+                },
+                768: {
+                  spaceBetween: 24,
+                },
+              }}
+              onSwiper={(swiper) => {
+                swiper2Ref.current = swiper;
+              }}
+              className="!overflow-hidden w-full"
+              style={{ width: '100%', isolation: 'isolate', position: 'relative' }}
+            >
+              {secondHalf.map((testimonial) => (
+                <SwiperSlide
+                  key={testimonial.id}
+                  className="!w-[280px] sm:!w-[320px] md:!w-[350px] lg:!w-[400px] !flex-shrink-0"
+                  style={{ flexShrink: 0, minWidth: 0, maxWidth: '100%', position: 'relative', isolation: 'isolate' }}
+                >
+                  <TestimonialCard testimonial={testimonial} />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          </div>
         </div>
       </div>
     </section>

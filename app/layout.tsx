@@ -2,22 +2,32 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/ui/Navbar";
+import { Montserrat } from "next/font/google";
 
 
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
   title: "Shweta Shekhar",
-  description: "Explore the portfolio of Shweta Shekhar – showcasing projects, skills, and creative work",
+  description:
+    "Explore the portfolio of Shweta Shekhar – showcasing projects, skills, and creative work",
+  icons: {
+    icon: "/SHWETA.jpeg",
+  },
+  other: {
+    "cache-control": "no-cache, no-store, must-revalidate",
+    pragma: "no-cache",
+    expires: "0",
+  },
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({
@@ -28,10 +38,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${montserrat.className} antialiased`}
         suppressHydrationWarning={true}
       >
-         <Navbar/>
+        <Navbar />
         {children}
       </body>
     </html>

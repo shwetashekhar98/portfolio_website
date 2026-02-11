@@ -1,65 +1,176 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { Spotlight } from "./ui/spotlight-new";
 import { TextRevealCard } from "./ui/text-reveal-card";
-import { CardBody, CardContainer, CardItem } from "./ui/3d-card";
+import HighlightItem from "./ui/HighlightItem";
 import Image from "next/image";
 
-const Hero = () => {
+import profile from "@/public/SHWETA.jpg";
+import { highlights } from "@/data/highlights";
+import { ArrowRightIcon } from "lucide-react";
+
+const Hero: React.FC = () => {
   const [isMounted, setIsMounted] = useState(false);
+  const [currentText, setCurrentText] = useState(0);
+  const [currentSection, setCurrentSection] = useState(0);
+
+  const animatedTexts = useMemo(
+    () => [
+      "AI Intern @ GEP",
+      "Graduate Course Assistant @ New York University",
+      "MS in Computer Science @ New York University",
+    ],
+    []
+  );
+
+  const handleTextRotation = useCallback(() => {
+    setCurrentText((prev) => (prev + 1) % animatedTexts.length);
+  }, [animatedTexts.length]);
 
   useEffect(() => {
     setIsMounted(true);
-  }, []);
+
+    // Text rotation effect
+    const interval = setInterval(handleTextRotation, 2000);
+
+    return () => clearInterval(interval);
+  }, [handleTextRotation]);
+
+  const rotatingSections = useMemo(
+    () => [
+      {
+        title: "About Me",
+        paragraphs: [
+          "I’m Shweta Shekhar — an engineer with a curious mind and a creative approach to solving real-world problems.",
+          "Right now, I’m pursuing my Master’s in Computer Science at NYU, maintaining a 4.0 GPA and an ever-growing passion for building AI systems that actually work in the real world.",
+        ],
+      },
+      {
+        title: "What I’m Building",
+        paragraphs: [
+          "By day (and often by night), I’m an AI Intern at GEP Worldwide, working across both Summer and Fall terms.",
+          "I build LangChain-powered LLM pipelines, design telemetry systems that help AI explain its decisions, and create agentic workflows that make enterprise data more transparent and scalable.",
+          "My focus is on making AI not just smart, but trustworthy.",
+        ],
+      },
+      {
+        title: "Before This",
+        paragraphs: [
+          "Before moving to New York, I spent four years at GEP India as a Senior Software Engineer, leading automation, search analytics, and CI/CD initiatives that made enterprise platforms faster, cleaner, and more reliable.",
+          "It’s where I learned that great systems aren’t just coded — they’re crafted.",
+        ],
+      },
+      {
+        title: "What I’m Proud Of",
+        paragraphs: [
+          "Silver Medalist from the University of Mumbai.",
+          "Co-author of an IEEE research paper on Machine Learning–Based Detection of Learning Disabilities, exploring how NLP can make education more inclusive.",
+          "Certified in Deep Learning, Generative AI, and Big Data Systems — because curiosity doesn’t clock out.",
+        ],
+      },
+      {
+        title: "What Drives Me",
+        paragraphs: [
+          "I love solving problems that sit between machine learning and human design — building systems that are auditable, explainable, and scalable.",
+          "If AI is a black box, I’m the kind of person who wants to build the light inside it.",
+        ],
+      },
+      {
+        title: "Beyond the Code",
+        paragraphs: [
+          "When I’m not designing AI workflows or writing telemetry logs, you’ll probably find me dancing, singing, or chasing sunsets across Brooklyn rooftops.",
+          "I believe creativity in rhythm is the same as creativity in logic — both need flow.",
+          "TL;DR — I build AI that earns trust, design systems that scale, and live by one rule — if it’s worth building, make it beautiful.",
+        ],
+      },
+    ],
+    []
+  );
+
+  useEffect(() => {
+    if (!isMounted) return;
+    const sectionInterval = setInterval(() => {
+      setCurrentSection((prev) => (prev + 1) % rotatingSections.length);
+    }, 5000);
+    return () => clearInterval(sectionInterval);
+  }, [isMounted, rotatingSections.length]);
+
+  const spotlightElements = useMemo(
+    () =>
+      isMounted && (
+        <div>
+          <Spotlight className="h-[500vh] w-[100vw] left-full" fill="#0077b6" />
+          <Spotlight
+            className="left-80 top-28 h-[80vh] w-[50vw]"
+            fill="#0077b6"
+          />
+        </div>
+      ),
+    [isMounted]
+  );
+
+  const cardContent = useMemo(
+    () => (
+      <div className="relative space-y-4">
+        <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-tight mt-2">
+          {animatedTexts[currentText]}
+        </h3>
+
+        <p className="text-base sm:text-lg text-white/80 leading-relaxed max-w-md mx-auto">
+          Fusing inventive thinking with
+          <span className="text-white font-semibold bg-white/10 px-2 py-0.5 rounded-md">
+            analytical precision
+          </span>
+          and to craft AI ,
+          <span className="text-white font-semibold bg-white/10 px-2 py-0.5 rounded-md">
+            data solutions
+          </span>{" "}
+          that drive real-world results.
+        </p>
+      </div>
+    ),
+    [animatedTexts, currentText]
+  );
 
   return (
     <div className="pb-10 pt-10 min-h-screen">
-      {/* Spotlights */}
-      {isMounted && (
-        <div>
-          {/* <Spotlight
-            className="-top-40 -left-10 md:-left-32 md:-top-20 h-screen"
-            fill="blue"
-          />
-          <Spotlight
-            className="-top-80 -left-10 md:-left-52 md:-top-40 h-screen"
-            fill="blue"
-          /> */}
-          <Spotlight className="h-[500vh] w-[100vw] left-full" fill="blue" />
-          <Spotlight className="left-80 top-28 h-[80vh] w-[50vw]" fill="blue" />
-        </div>
-      )}
+      {/* Spotlight */}
+      {spotlightElements}
 
       {/* Background */}
-      <div className="relative flex flex-col min-h-screen w-full justify-center bg-black-100">
+      <div className="relative flex flex-col min-h-screen w-full justify-center">
         <div
           className={cn(
             "absolute inset-0",
             "[background-size:40px_40px]",
-            "[background-image:linear-gradient(to_right,rgba(228,228,231,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(228,228,231,0.05)_1px,transparent_1px)]",
+            "[background-image:linear-gradient(to_right,rgba(0,119,182,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,119,182,0.05)_1px,transparent_1px)]",
             "dark:[background-image:linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)]"
           )}
+          aria-hidden="true"
         />
         {/* Radial fade */}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black-100 [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]" />
+        <div
+          className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black-100 [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]"
+          aria-hidden="true"
+        />
 
         {/* Content */}
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {/* Name */}
-          <div className="flex items-center justify-center  sm:mb-6 lg:mb-8">
+          {/* Top heading */}
+          <div className="flex items-center justify-center sm:mb-6 lg:mb-8">
             <TextRevealCard
-              text="SHWETA SHEKHAR"
-              revealText="SHWETA SHEKHAR"
-              className="hidden lg:block"
+              text="Shweta Shekhar"
+              revealText="Shweta Shekhar"
+              className="hidden lg:block text-center"
             />
             <div className="text-center">
               {isMounted && (
                 <div className="block lg:hidden mt-6 mb-2">
-                  <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white tracking-wider">
-                    <span className="bg-gradient-to-r from-white via-purple-200 to-purple-400 bg-clip-text text-transparent">
-                      SHWETA SHEKHAR
+                  <h1 className="text-5xl sm:text-6xl md:text-8xl font-bold text-[#212121] tracking-wider">
+                    <span className="bg-gradient-to-r from-[#0077B6] to-[#005B8D] bg-clip-text text-transparent">
+                     Shweta Shekhar
                     </span>
                   </h1>
                 </div>
@@ -67,145 +178,110 @@ const Hero = () => {
             </div>
           </div>
 
-          {/* Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
-            {/* Left text */}
-            <div className="space-y-6 lg:space-y-8 order-2 lg:order-1">
-              <div>
-                <h2 className="text-2xl sm:text-3xl lg:text-5xl font-bold text-white mb-6 lg:mb-8 text-center lg:text-left">
-                  What I Bring to the Table
-                </h2>
+          <div className="flex justify-center mb-5 flex-col items-center">
+            <h3 className="mb-5 text-xl sm:text-2xl lg:text-3xl font-bold text-[#212121] leading-tight text-center">
+              Engineer by{" "}
+              <span className="bg-gradient-to-r from-[#0077B6] to-[#005B8D] bg-clip-text text-transparent">
+                logic
+              </span>
+              , researcher by{" "}
+              <span className="bg-gradient-to-r from-[#0077B6] to-[#005B8D] bg-clip-text text-transparent">
+                curiosity
+              </span>
+              , creator at{" "}
+              <span className="bg-gradient-to-r from-[#0077B6] to-[#005B8D] bg-clip-text text-transparent">
+                heart
+              </span>{" "}
+              — shaping dependable AI where rigor meets design and serves
+              people.
+            </h3>
 
-                <div className="space-y-4 lg:space-y-6 text-gray-300 text-sm sm:text-base">
-                  <div>
-                    <span className="text-purple-300 font-semibold">
-                      I turn AI ideas into working systems
-                    </span>
-                    <span className="text-gray-400">
-                      {" "}
-                      — from building contract-review pipelines that saved teams
-                      hours at GEP to anomaly detectors that caught what humans
-                      missed.
-                    </span>
-                  </div>
+            <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#212121] leading-tight text-center">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0077B6]/10 text-[#005B8D]">
+                {animatedTexts[currentText]}
+                <ArrowRightIcon />
+              </span>
+            </p>
+          </div>
 
-                  <div>
-                    <span className="text-blue-400 font-semibold">
-                      I make data easy to trust and act on
-                    </span>
-                    <span className="text-gray-400">
-                      {" "}
-                      — mixing causal reasoning with interactive visuals so
-                      people don&apos;t just see numbers, they understand the
-                      story behind them.
-                    </span>
-                  </div>
+          {/* Middle image */}
+          <div className="flex justify-center">
+            <div className="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-[600px] lg:h-[400px] rounded-2xl overflow-hidden border-2 border-white/10 shadow-xl">
+              <Image
+                src={profile}
+                alt="Shweta Shekhar"
+                fill
+                priority
+                className="object-cover object-center"
+              />
+            </div>
+          </div>
 
-                  <div>
-                    <span className="text-purple-300 font-semibold">
-                      I engineer for scale
-                    </span>
-                    <span className="text-gray-400">
-                      {" "}
-                      — whether it&apos;s streamlining CI/CD pipelines,
-                      optimizing queries, or tuning Elasticsearch, I like making
-                      things faster, more reliable, and less painful.
-                    </span>
-                  </div>
+          {/* Rotating bio sections (unstyled like previous) */}
+          <div className="mt-6 sm:mt-8 text-center">
+            <div className="mx-auto max-w-3xl">
+              <h3 className="text-xl sm:text-2xl font-bold text-[#212121] mb-2">
+                {rotatingSections[currentSection].title}
+              </h3>
 
-                  <div>
-                    <span className="text-blue-400 font-semibold">
-                      I grow with people
-                    </span>
-                    <span className="text-gray-400">
-                      {" "}
-                      — I&apos;ve mentored engineers, built peer mentorship
-                      programs, and believe teams do their best work when
-                      they&apos;re learning from each other.
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="text-purple-300 font-semibold">
-                      Above all, I focus on impact
-                    </span>
-                    <span className="text-gray-400">
-                      {" "}
-                      — if something I build doesn&apos;t save time, cut effort,
-                      or make decisions clearer, I&apos;m not done yet.
-                    </span>
-                  </div>
-                </div>
+              <div className="space-y-3">
+                {rotatingSections[currentSection].paragraphs.map(
+                  (para, idx) => (
+                    <p
+                      key={idx}
+                      className="text-base sm:text-lg text-[#212121]/80 leading-relaxed max-w-2xl mx-auto"
+                    >
+                      {para}
+                    </p>
+                  )
+                )}
+              </div>
+              <div className="hidden sm:flex items-center justify-center gap-1 mb-3">
+                {rotatingSections.map((_, i) => (
+                  <span
+                    key={i}
+                    className={cn(
+                      "h-2 w-2 rounded-full",
+                      i === currentSection ? "bg-[#0077B6]" : "bg-[#0077B6]/20"
+                    )}
+                    aria-label={
+                      i === currentSection ? "current section" : "section"
+                    }
+                  />
+                ))}
               </div>
             </div>
+          </div>
 
-            {/* Right card */}
-            <div className="flex justify-center order-1 lg:order-2">
-              <CardContainer
-                className="inter-var w-full max-w-sm"
-                containerClassName="py-0"
+          {/* What I bring to the table */}
+          <div className="mt-10 lg:mt-14">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 lg:mb-6 text-center text-[#212121]">
+              What I Bring to the Table
+            </h2>
+
+            {/* Infinite scrolling highlights */}
+            <div
+              className="relative overflow-hidden"
+              aria-label="Professional highlights and capabilities"
+            >
+              <div
+                className="flex items-center gap-8 will-change-transform"
+                style={{
+                  animation: "var(--animate-scroll)",
+                  ["--animation-duration" as any]: "5s",
+                  ["--animation-direction" as any]: "forwards",
+                }}
+                role="list"
               >
-                <CardBody
-                  className="bg-gray-50 relative group/card dark:hover:shadow-2xl 
-                  dark:hover:shadow-purple-500/[0.1] dark:bg-black/20 dark:border-white/[0.1] 
-                  border-black/[0.1] w-full min-h-[350px] sm:min-h-[450px] lg:min-h-[500px] 
-                  rounded-xl p-4 sm:p-6 lg:p-8 border backdrop-blur-sm transform-gpu 
-                  flex flex-col justify-center"
-                >
-                  {/* Image */}
-                  <CardItem
-                    translateZ="100"
-                    rotateX={5}
-                    rotateY={5}
-                    className="w-full flex justify-center mb-6 sm:mb-8"
-                  >
-                    <div className="relative transform-gpu flex justify-center ">
-                      <div className="w-59 h-50 lg:w-80 lg:h-72 overflow-hidden rounded-2xl border-2 border-purple-500/30 shadow-xl">
-                        <Image
-                          src="/SHWETA.jpeg" // replace with your image path
-                          alt="Profile"
-                          width={300}
-                          height={400}
-                          className="w-full h-full object-cover"
-                          priority
-                        />
-                      </div>
-                      {/* Glow */}
-                      <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-500/20 to-blue-500/20 blur-xl -z-10 group-hover/card:blur-2xl transition-all duration-500 will-change-transform"></div>
-                    </div>
-                  </CardItem>
-
-                  {/* Description */}
-                  <CardItem
-                    translateZ="60"
-                    rotateX={5}
-                    rotateY={5}
-                    className="text-center transform-gpu"
-                  >
-                    <div className="space-y-2">
-                      <h3 className="text-base sm:text-lg lg:text-xl font-medium text-white leading-relaxed">
-                        <span className="text-purple-400 font-semibold">
-                          Software Engineer + Innovator
-                        </span>
-                      </h3>
-
-                      <p className="text-sm sm:text-base text-blue-400 font-medium">
-                        Academic Topper (Silver Medalist + 4.0 GPA)
-                      </p>
-
-                      <p className="text-sm sm:text-base text-gray-300 leading-relaxed">
-                        Blending{" "}
-                        <span className="text-purple-300 font-medium">
-                          creativity
-                        </span>{" "}
-                        and{" "}
-                        <span className="text-blue-300 font-medium">logic</span>{" "}
-                        to transform AI & data into solutions that work.
-                      </p>
-                    </div>
-                  </CardItem>
-                </CardBody>
-              </CardContainer>
+                {[...highlights, ...highlights].map((highlight, index) => (
+                  <HighlightItem
+                    key={`${highlight.id}-${index}`}
+                    highlight={highlight}
+                    index={index}
+                    className="inline-flex items-center whitespace-nowrap pr-2"
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>

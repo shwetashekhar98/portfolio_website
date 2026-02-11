@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Pagination, Autoplay } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/pagination";
+import { projects } from "@/data/projects";
 
 interface Project {
   id: number;
@@ -15,46 +20,60 @@ interface Project {
 }
 
 const ProjectsSection = () => {
-  const [progress, setProgress] = useState(0);
-  const [animated, setAnimated] = useState(0);
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const frame = useRef<number>(0);
+  const [expandedCards, setExpandedCards] = useState<Set<number>>(new Set());
   const sectionRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
-  const projects: Project[] = [
-    {
-      id: 1,
-      title: "Research-Net: Community Detection in Academic Papers",
-      description:
-        "Developed a Spark-based framework using semantic embeddings + weighted PageRank to analyze 5M+ academic papers, improving topic clustering accuracy by 35%.",
-      timeline: "Jan 2025 – May 2025",
-      tags: ["Apache Spark", "Embeddings", "PageRank", "Data Science"],
-      url: "https://github.com/shwetashekhar98/Big-Data-Project-Research-Net",
-      image: "/project 1.jpg",
-    },
-    {
-      id: 2,
-      title: "Causal Impact of Weather on Food Delivery",
-      description:
-        "Bayesian modeling with PyMC + DAGs to study how weather/traffic affect delivery times; patterns informed logistics decisions and improved efficiency.",
-      timeline: "Sept 2024 – Nov 2024",
-      tags: ["PyMC", "Bayesian", "Pandas", "Causal Inference"],
-      url: "https://github.com/shwetashekhar98",
-      image: "/project 2.jpg",
-    },
-    {
-      id: 3,
-      title: "Advanced Information Visualization for Stock Market Analysis",
-      description:
-        "Streamlit, Dash, D3.js, and Matplotlib tool for NYSE analysis; sentiment-based insights improved decision-making by 30%.",
-      timeline: "Sept 2024 – Nov 2024",
-      tags: ["Streamlit", "Dash", "D3.js", "Matplotlib"],
-      url: "https://github.com/shwetashekhar98/InfoVizProject",
-      image: "/project 3.jpg",
-    },
-  ];
+  // Responsive character limit based on screen size
+  const getDescriptionLimit = () => {
+    if (typeof window !== "undefined") {
+      if (window.innerWidth < 640) return 80; // sm
+      if (window.innerWidth < 768) return 100; // md
+      return 120; // lg+
+    }
+    return 120;
+  };
+
+  const [descriptionLimit, setDescriptionLimit] = useState(120);
+
+  // Update description limit on resize
+  useEffect(() => {
+    const handleResize = () => {
+      setDescriptionLimit(getDescriptionLimit());
+    };
+
+    handleResize(); // Set initial value
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Function to toggle card expansion
+  const toggleCardExpansion = (cardId: number, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setExpandedCards((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(cardId)) {
+        newSet.delete(cardId);
+      } else {
+        newSet.add(cardId);
+      }
+      return newSet;
+    });
+  };
+
+  // Function to get truncated or full description
+  const getDisplayDescription = (project: Project) => {
+    const isExpanded = expandedCards.has(project.id);
+    const needsTruncation = project.description.length > descriptionLimit;
+
+    if (!needsTruncation || isExpanded) {
+      return project.description;
+    }
+
+    return project.description.substring(0, descriptionLimit) + "...";
+  };
 
   // Intersection Observer for entrance animation
   useEffect(() => {
@@ -74,245 +93,162 @@ const ProjectsSection = () => {
     return () => observer.disconnect();
   }, []);
 
-  // calculate raw scroll progress
-  const updateProgress = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const max = Math.max(1, el.scrollWidth - el.clientWidth);
-    const pct = (el.scrollLeft / max) * 100;
-    setProgress(pct);
-  };
-
-  // easing animation: smoothly interpolate animated → progress
-  useEffect(() => {
-    const animate = () => {
-      setAnimated((prev) => {
-        const diff = progress - prev;
-        return Math.abs(diff) < 0.05 ? progress : prev + diff * 0.12;
-      });
-      frame.current = requestAnimationFrame(animate);
-    };
-    frame.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(frame.current || 0);
-  }, [progress]);
-
-  useEffect(() => {
-    updateProgress();
-  }, []);
-
-  const R = 40;
-  const C = 2 * Math.PI * R;
+  // Empty the scroll progress code as we're using Swiper now
 
   return (
     <section
       ref={sectionRef}
-      className="w-full py-16 sm:py-20 bg-black-100 text-white relative overflow-hidden"
+      className="w-full py-8 sm:py-12 md:py-16 lg:py-20 text-[#F5F5F5] relative overflow-hidden"
     >
       {/* Animated background elements */}
-      <div className="absolute inset-0">
-        <div className="absolute top-10 left-10 w-32 h-32 rounded-full bg-gradient-to-r from-purple-500/10 to-blue-500/10 blur-xl animate-pulse" />
-        <div className="absolute bottom-20 right-20 w-48 h-48 rounded-full bg-gradient-to-r from-blue-500/10 to-pink-500/10 blur-2xl animate-pulse delay-1000" />
-        <div className="absolute top-1/2 left-1/4 w-24 h-24 rounded-full bg-gradient-to-r from-pink-500/10 to-purple-500/10 blur-xl animate-pulse delay-2000" />
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-4 sm:top-10 left-4 sm:left-10 w-16 sm:w-32 h-16 sm:h-32 rounded-full bg-gradient-to-r from-[#0077B6]/10 to-[#B0BEC5]/10 blur-xl animate-pulse" />
+        <div className="absolute bottom-8 sm:bottom-20 right-8 sm:right-20 w-24 sm:w-48 h-24 sm:h-48 rounded-full bg-gradient-to-r from-[#0077B6]/10 to-[#B0BEC5]/10 blur-2xl animate-pulse delay-1000" />
+        <div className="absolute top-1/2 left-1/4 w-12 sm:w-24 h-12 sm:h-24 rounded-full bg-gradient-to-r from-[#0077B6]/10 to-[#B0BEC5]/10 blur-xl animate-pulse delay-2000" />
       </div>
 
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
-        <h2
-          className={`text-2xl sm:text-3xl md:text-5xl font-bold text-center mb-8 sm:mb-12 
-                      bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 bg-clip-text text-transparent
-                      transition-all duration-1000 transform ${
-                        isVisible
-                          ? "translate-y-0 opacity-100"
-                          : "translate-y-8 opacity-0"
-                      }`}
-        >
-          Projects
-        </h2>
+      <div className="px-3 sm:px-4 md:px-6 lg:px-8 relative z-10 max-w-7xl mx-auto">
+        {/* Title */}
+        <div className="text-center mb-12 md:mb-16 lg:mb-20">
+          <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-4 md:mb-6 text-[#212121]">
+          Featured work
+          </h2>
+        </div>
 
-        <div className="relative flex items-start sm:items-center gap-4 sm:gap-8 flex-col sm:flex-row">
-          {/* Circular progress with enhanced animations */}
-          <div
-            className={`relative w-12 h-12 sm:w-20 sm:h-20 flex-shrink-0 mx-auto sm:mx-0 mb-6 sm:mb-0
-                          transition-all duration-1000 delay-300 transform ${
-                            isVisible
-                              ? "translate-y-0 opacity-100 scale-100"
-                              : "translate-y-8 opacity-0 scale-90"
-                          }`}
-          >
-            <svg className="w-full h-full" viewBox="0 0 100 100">
-              <circle
-                cx="50"
-                cy="50"
-                r={R}
-                fill="transparent"
-                strokeWidth="8"
-                className="stroke-[#1a2440]"
-              />
-              <circle
-                cx="50"
-                cy="50"
-                r={R}
-                fill="transparent"
-                strokeWidth="8"
-                strokeLinecap="round"
-                className="stroke-purple-500 drop-shadow-[0_0_8px_rgba(168,85,247,0.6)]
-                          transition-all duration-300"
-                strokeDasharray={C}
-                strokeDashoffset={C - (animated / 100) * C}
-                transform="rotate(-90 50 50)"
-              />
-            </svg>
-          </div>
+        <div className="relative">
+          <style>{`
+            .swiper {
+              padding-bottom: 50px !important;
+            }
+            .swiper-slide {
+              height: auto !important;
+            }
+            .swiper-slide > a {
+              height: 100%;
+            }
+            .swiper-pagination {
+              bottom: 0 !important;
+            }
+            .swiper-pagination-bullet {
+              background: #B0BEC5;
+              width: 8px;
+              height: 8px;
+              opacity: 0.5;
+              transition: all 0.3s ease;
+            }
+            .swiper-pagination-bullet-active {
+              background: #0077B6;
+              opacity: 1;
+              width: 24px;
+              border-radius: 4px;
+            }
+          `}</style>
 
-          {/* Scrollable project cards with staggered entrance animations */}
-          <div
-            ref={scrollRef}
-            onScroll={updateProgress}
-            className={`w-full flex gap-4 sm:gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4
-                       cursor-grab active:cursor-grabbing transition-all duration-1000 delay-500 ${
-                         isVisible
-                           ? "translate-y-0 opacity-100"
-                           : "translate-y-12 opacity-0"
-                       }`}
+          {/* Projects Swiper */}
+          <Swiper
+            modules={[Pagination, Autoplay]}
+            loop={true}
+            pagination={{
+              clickable: true,
+              dynamicBullets: true,
+            }}
+            autoplay={{
+              delay: 3000,
+              disableOnInteraction: false,
+              pauseOnMouseEnter: true,
+            }}
+            breakpoints={{
+              320: {
+                slidesPerView: 1,
+                spaceBetween: 20,
+              },
+              768: {
+                slidesPerView: 2,
+                spaceBetween: 30,
+              },
+              1024: {
+                slidesPerView: 3,
+                spaceBetween: 40,
+              },
+            }}
+            className={`w-full transition-all duration-1000 delay-500 pb-16}`}
           >
-            {projects.map((p, index) => (
-              <Link
-                href={p.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                key={p.id}
-                className="group"
-                onMouseEnter={() => setHoveredCard(p.id)}
-                onMouseLeave={() => setHoveredCard(null)}
-              >
-                <div
-                  className={`min-w-[280px] sm:min-w-[340px] md:min-w-[440px] snap-start rounded-2xl
-                           bg-[rgba(20,26,41,0.65)] backdrop-blur-xl
-                           border border-purple-500/20 shadow-[0_0_20px_rgba(88,28,135,0.15)]
-                           overflow-hidden hover:shadow-[0_0_40px_rgba(88,28,135,0.35)] 
-                           transition-all duration-500 transform hover:-translate-y-2
-                           ${hoveredCard === p.id ? "scale-105" : "scale-100"}
-                           ${
-                             isVisible
-                               ? "translate-y-0 opacity-100"
-                               : "translate-y-16 opacity-0"
-                           }`}
-                  style={{
-                    transitionDelay: isVisible
-                      ? `${600 + index * 200}ms`
-                      : "0ms",
-                  }}
+            {projects.map((p) => (
+              <SwiperSlide key={p.id}>
+                <Link
+                  href={p.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block h-full"
+                  onMouseEnter={() => setHoveredCard(p.id)}
+                  onMouseLeave={() => setHoveredCard(null)}
                 >
-                  {/* Project Image */}
-                  <div className="relative h-48 sm:h-56 overflow-hidden">
-                    <Image
-                      src={p.image}
-                      alt={p.title}
-                      fill
-                      className={`object-cover transition-all duration-700 transform
-                                ${
-                                  hoveredCard === p.id
-                                    ? "scale-110 brightness-110"
-                                    : "scale-100 brightness-90"
-                                }`}
-                      sizes="(max-width: 640px) 280px, (max-width: 768px) 340px, 440px"
-                    />
-                    {/* Gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <div
+                    className={`w-full h-full
+                             rounded-xl sm:rounded-2xl
+                             bg-[#0077B6] backdrop-blur-xl
+                             border-2 border-white/10 
+                             overflow-hidden hover:shadow-xl
+                             transition-all duration-500 transform hover:-translate-y-2 flex flex-col
+                             ${
+                               hoveredCard === p.id
+                                 ? "scale-[1.02]"
+                                 : "scale-100"
+                             }`}
+                  >
+                    {/* Image */}
+                    <div className="relative w-full h-48 lg:h-60">
+                      <Image
+                        src={p.image}
+                        alt={p.title}
+                        fill
+                        className="object-cover transition-all duration-700 "
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      />
 
-                    {/* Animated timeline badge */}
-                    <div
-                      className={`absolute top-4 left-4 px-3 py-1.5 rounded-full
-                                   bg-black/60 backdrop-blur-md border border-purple-500/40
-                                   transition-all duration-300 transform
-                                   ${
-                                     hoveredCard === p.id
-                                       ? "translate-y-0 opacity-100"
-                                       : "translate-y-2 opacity-90"
-                                   }`}
-                    >
-                      <p className="text-xs text-purple-300 font-medium">
-                        {p.timeline}
+                      {/* Timeline badge */}
+                      <div
+                        className="absolute top-4 left-4 px-3 py-1.5 rounded-full
+                                   bg-secondary backdrop-blur-md border border-secondary/20"
+                      >
+                        <p className="text-xs text-white/90 font-medium">
+                          {p.timeline}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Content */}
+                    <div className="flex-1 p-6 flex flex-col">
+                      <h3 className="text-lg sm:text-xl lg:text-2xl font-bold mb-3 text-white">
+                        {p.title}
+                      </h3>
+
+                      <p className="text-white/90 text-sm sm:text-base leading-relaxed line-clamp-4 mb-4">
+                        {getDisplayDescription(p)}
                       </p>
-                    </div>
-                  </div>
 
-                  {/* Content */}
-                  <div className="p-4 sm:p-6 relative">
-                    <h3
-                      className={`text-lg sm:text-xl font-semibold mb-2 sm:mb-3 text-blue-200
-                                  transition-all duration-300 transform
-                                  ${
-                                    hoveredCard === p.id
-                                      ? "translate-x-2 text-blue-100"
-                                      : "translate-x-0"
-                                  }`}
-                    >
-                      {p.title}
-                    </h3>
-                    <p
-                      className={`text-gray-300 text-xs sm:text-sm mb-3 sm:mb-4 leading-relaxed
-                                 transition-all duration-300
-                                 ${
-                                   hoveredCard === p.id ? "text-gray-200" : ""
-                                 }`}
-                    >
-                      {p.description}
-                    </p>
-
-                    {/* Animated tags */}
-                    <div className="flex flex-wrap gap-1 sm:gap-2">
-                      {p.tags.map((t, i) => (
-                        <span
-                          key={i}
-                          className={`px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs rounded-full
-                                   bg-gradient-to-r from-blue-900/40 to-purple-900/40
-                                   text-blue-200 border border-blue-800/30
-                                   transition-all duration-300 transform hover:scale-105
-                                   ${
-                                     hoveredCard === p.id
-                                       ? "bg-gradient-to-r from-blue-800/50 to-purple-800/50 border-blue-700/40"
-                                       : ""
-                                   }`}
-                          style={{
-                            transitionDelay:
-                              hoveredCard === p.id ? `${i * 50}ms` : "0ms",
-                          }}
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Hover arrow indicator */}
-                    <div
-                      className={`absolute bottom-4 right-4 transition-all duration-300 transform
-                                   ${
-                                     hoveredCard === p.id
-                                       ? "translate-x-0 opacity-100"
-                                       : "translate-x-4 opacity-0"
-                                   }`}
-                    >
-                      <div className="w-6 h-6 rounded-full bg-purple-500/20 flex items-center justify-center">
-                        <svg
-                          className="w-3 h-3 text-purple-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 5l7 7-7 7"
-                          />
-                        </svg>
+                      {/* Tags */}
+                      <div className="flex flex-wrap gap-2 mt-auto">
+                        {p.tags.map((t, i) => (
+                          <span
+                            key={i}
+                            className="px-3 py-1 text-sm rounded-full
+                                     bg-white/10 backdrop-blur-sm
+                                     text-white border border-white/20
+                                     transition-all duration-300 hover:bg-white/20"
+                          >
+                            {t}
+                          </span>
+                        ))}
                       </div>
                     </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </SwiperSlide>
             ))}
-          </div>
+            <div className="swiper-pagination mt-8"></div>
+            <div className="swiper-pagination mt-8"></div>
+          </Swiper>
         </div>
       </div>
     </section>
